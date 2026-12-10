@@ -165,6 +165,13 @@ function tmdb_fetch_url($url) {
     return $data === null ? false : json_encode($data, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
 }
 
+/** Format a TMDB date (YYYY-MM-DD) as a sitemap <lastmod> element, or '' when unavailable. */
+function sitemap_lastmod($date): string {
+    return is_string($date) && preg_match('/^\d{4}-\d{2}-\d{2}$/', $date)
+        ? '<lastmod>' . e($date) . '</lastmod>'
+        : '';
+}
+
 /** Build a TMDB still/poster URL, falling back to the local placeholder. */
 function tmdb_image($path, string $size = 'w500'): string {
     return $path ? 'https://image.tmdb.org/t/p/' . rawurlencode($size) . '/' . ltrim((string)$path, '/') : '/img/noposter.png';

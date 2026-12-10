@@ -13,6 +13,9 @@ if (!isset($metaimg) || trim((string)$metaimg) === '') {
 }
 $metaimg = (string)$metaimg;
 $robots = $robots ?? 'index,follow';
+if ($robots === 'index,follow') {
+    $robots .= ',max-image-preview:large,max-snippet:-1,max-video-preview:-1';
+}
 $ogtype = $ogtype ?? 'website';
 $isHomePage = basename((string)($_SERVER['SCRIPT_NAME'] ?? '')) === 'index.php';
 

@@ -64,12 +64,10 @@ if ($heroRuntime > 0) {
 
 $collectionCards = !empty($popularMovies) ? $popularMovies : $trendingMovies;
 
-$metatitle = $heroId > 0
-    ? $heroTitle . ' and Trending Movies & TV Shows | TStream WATCH'
-    : 'Watch Movies and TV Shows Online | TStream WATCH';
-$metadesc = $heroOverview !== ''
-    ? $heroOverview
-    : 'Discover trending movies, popular films and TV series. Explore new releases, ratings, cast details and episodes on TStream WATCH.';
+// The homepage keeps a stable brand title and description; the featured
+// title stays in the visible hero only, so search results never rotate.
+$metatitle = 'Watch Movies and TV Shows Online | TStream WATCH';
+$metadesc = 'Discover trending movies, popular films and TV series. Explore new releases, ratings, cast details and episodes on TStream WATCH.';
 $metaimg = $heroBackdrop;
 $canonical = '';
 ?>
