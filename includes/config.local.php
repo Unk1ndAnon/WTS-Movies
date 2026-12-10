@@ -5,4 +5,4 @@
  */
 $SITE_URL = 'https://tstream.watch';
 // Ensure this file is never committed; .htaccess denies direct web access.
-$TMDB_API_KEY = 'PASTE_YOUR_TMDB_V3_API_KEY_HERE';
+$TMDB_API_KEY = '1e61d290e56866f3b6c22d63a28c6e69';
