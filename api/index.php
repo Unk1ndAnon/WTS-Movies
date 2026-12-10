@@ -64,26 +64,3 @@ foreach ($dynamic as $pattern => $target) {
 
 http_response_code(404);
 require $root . '/404.php';
-__PHP
-cat > /workspace/github__Unk1ndAnon__WTS-Movies/vercel.json <<'__JSON__'
-{
-  "functions": {
-    "api/index.php": {
-      "runtime": "vercel-php@0.7.4"
-    }
-  },
-  "routes": [
-    { "src": "/CSS/(.*)", "dest": "/CSS/$1" },
-    { "src": "/JS/(.*)", "dest": "/JS/$1" },
-    { "src": "/img/(.*)", "dest": "/img/$1" },
-    { "src": "/favicon/(.*)", "dest": "/favicon/$1" },
-    { "src": "/favicon\\.ico", "dest": "/favicon.ico" },
-    { "src": "/robots\\.txt", "dest": "/robots.txt" },
-    { "src": "/(.*)", "dest": "/api/index.php" }
-  ],
-  "env": {
-    "TMDB_CACHE_DIR": "/tmp/tstream-cache"
-  }
-}
-__JSON
-php -r 'exit;' 2>/dev/null || python3 -c "import json;json.load(open('/workspace/github__Unk1ndAnon__WTS-Movies/vercel.json'));print('vercel.json OK')"
