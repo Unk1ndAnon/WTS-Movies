@@ -59,18 +59,33 @@ require __DIR__ . '/includes/header.php';
     </div>
    </div>
   </section>
-  <h2 class="widget-title-se" id="seasons">Seasons</h2>
-  <div class="animation-2 items full arch">
-   <?php foreach (($show['seasons'] ?? []) as $season): $seasonNumber=(int)($season['season_number'] ?? 0); $seasonName=(string)($season['name'] ?? 'Season '.$seasonNumber); $episodeCount=(int)($season['episode_count'] ?? 0); ?>
-    <article class="item">
-     <div class="poster">
-      <img src="<?= e(tmdb_image($season['poster_path'] ?? '', 'w342')) ?>" alt="<?= e($seasonName) ?> poster" width="185" height="278" loading="lazy">
-      <div class="rating"><?= $episodeCount ?> episodes</div>
-      <?php if ($episodeCount > 0): ?><a href="/episodes/<?= (int)$id ?>-<?= $seasonNumber ?>-1/<?= e($slug) ?>-season-<?= $seasonNumber ?>-episode-1"><span class="see play3"></span></a><?php endif; ?>
-     </div>
-     <div class="data"><h3><?= e($seasonName) ?></h3><span><?= e($season['air_date'] ?? 'Release date unavailable') ?></span></div>
-    </article>
-   <?php endforeach; ?>
+  <div class="ott-seasons" id="seasons">
+   <div class="ott-content-heading">
+    <div><span class="ott-section-eyebrow">EVERY EPISODE</span><h2>Seasons</h2></div>
+   </div>
+   <div class="ott-poster-grid">
+<?php foreach (($show['seasons'] ?? []) as $season): $seasonNumber=(int)($season['season_number'] ?? 0); $seasonName=(string)($season['name'] ?? 'Season '.$seasonNumber); $episodeCount=(int)($season['episode_count'] ?? 0); ?>
+<?php if ($episodeCount > 0): ?>
+    <a class="ott-poster-card" href="/episodes/<?= (int)$id ?>-<?= $seasonNumber ?>-1/<?= e($slug) ?>-season-<?= $seasonNumber ?>-episode-1">
+      <span class="ott-poster-image">
+        <img src="<?= e(tmdb_image($season['poster_path'] ?? '', 'w342')) ?>" alt="<?= e($seasonName) ?> poster" loading="lazy" decoding="async">
+        <span class="ott-poster-rating"><?= $episodeCount ?> ep.</span>
+      </span>
+      <strong><?= e($seasonName) ?></strong>
+      <small><?= !empty($season['air_date']) ? e(substr((string)$season['air_date'], 0, 4)) : 'Release date unavailable' ?></small>
+    </a>
+<?php else: ?>
+    <div class="ott-poster-card is-static">
+      <span class="ott-poster-image">
+        <img src="<?= e(tmdb_image($season['poster_path'] ?? '', 'w342')) ?>" alt="<?= e($seasonName) ?> poster" loading="lazy" decoding="async">
+        <span class="ott-poster-rating">Upcoming</span>
+      </span>
+      <strong><?= e($seasonName) ?></strong>
+      <small><?= !empty($season['air_date']) ? e(substr((string)$season['air_date'], 0, 4)) : 'Release date unavailable' ?></small>
+    </div>
+<?php endif; ?>
+<?php endforeach; ?>
+   </div>
   </div>
  </div></div>
  <nav class="breadcrumb" aria-label="Breadcrumb"><ul><li><a href="/">Home</a></li><li><a href="/tv">TV Shows</a></li><li aria-current="page"><?= e($title) ?></li></ul></nav>
