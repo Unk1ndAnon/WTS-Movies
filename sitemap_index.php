@@ -21,4 +21,7 @@ echo '<?xml version="1.0" encoding="UTF-8"?>';
  <?php for ($page = 1; $page <= $tvPageCount; $page++): ?>
  <sitemap><loc><?= e(site_url('tv-sitemap' . $page . '.xml')) ?></loc></sitemap>
  <?php endfor; ?>
+ <?php for ($page = 1; $page <= $tvPageCount; $page++): ?>
+ <sitemap><loc><?= e(site_url('tv-episodes-sitemap' . $page . '.xml')) ?></loc></sitemap>
+ <?php endfor; ?>
 </sitemapindex>

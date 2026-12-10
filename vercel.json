@@ -1,0 +1,19 @@
+{
+  "functions": {
+    "api/index.php": {
+      "runtime": "vercel-php@0.7.4"
+    }
+  },
+  "routes": [
+    { "src": "/CSS/(.*)", "dest": "/CSS/$1" },
+    { "src": "/JS/(.*)", "dest": "/JS/$1" },
+    { "src": "/img/(.*)", "dest": "/img/$1" },
+    { "src": "/favicon/(.*)", "dest": "/favicon/$1" },
+    { "src": "/favicon\\.ico", "dest": "/favicon.ico" },
+    { "src": "/robots\\.txt", "dest": "/robots.txt" },
+    { "src": "/(.*)", "dest": "/api/index.php" }
+  ],
+  "env": {
+    "TMDB_CACHE_DIR": "/tmp/tstream-cache"
+  }
+}

@@ -11,7 +11,7 @@ $data = tmdb_request('/tv/popular', ['page' => $page], 3600) ?? ['results' => []
 echo '<?xml version="1.0" encoding="UTF-8"?>';
 ?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-<?php foreach (($data['results'] ?? []) as $item): if (empty($item['id']) || empty($item['name'])) continue; $url = '/tv/' . (int)$item['id'] . '/' . slugify($item['name']); ?>
- <url><loc><?= e(site_url(ltrim($url, '/'))) ?></loc><changefreq>weekly</changefreq><priority>0.7</priority></url>
+<?php foreach (($data['results'] ?? []) as $item): if (empty($item['id']) || empty($item['name'])) continue; $url = '/tv/' . (int)$item['id'] . '/' . slugify($item['name']); $lastmod = sitemap_lastmod($item['first_air_date'] ?? null); ?>
+ <url><loc><?= e(site_url(ltrim($url, '/'))) ?></loc><?= $lastmod ?><changefreq>weekly</changefreq><priority>0.7</priority></url>
 <?php endforeach; ?>
 </urlset>

@@ -947,3 +947,75 @@ body{line-height:1.5}
 @media(prefers-reduced-motion:reduce){
   .ott-collection-card img,.ott-poster-image img,.ott-watch-button{transition:none}
 }
+
+
+/* =========================================================
+   TSTREAM WATCH v2.4 — UNIFIED CATALOGUE, PAGINATION, POLISH
+   One design system for the homepage and every inner page:
+   shared OTT tokens, poster grids, windowed pagination and
+   consistent focus/hover treatment.
+   ========================================================= */
+
+/* Catalogue pages (Movies, TV, Trending, Top Rated, Search). */
+.ott-archive{width:min(1600px,100%);margin:0 auto;padding:34px clamp(18px,4.5vw,72px) 56px}
+.ott-archive-header{max-width:860px;margin:0 auto 32px;text-align:center}
+.ott-archive-header .ott-section-eyebrow{font-size:10px;letter-spacing:2.1px}
+.ott-archive-header h1{
+  margin:9px 0 11px;color:#fff;font-size:clamp(30px,4.5vw,52px);
+  font-weight:900;letter-spacing:-1.2px;line-height:1.02;text-transform:uppercase
+}
+.ott-archive-header p{margin:0;color:var(--ott-muted);font-size:14px;line-height:1.65}
+.ott-search-group+.ott-search-group{margin-top:38px}
+.ott-seasons{margin-top:34px}
+.ott-poster-grid{
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));
+  gap:clamp(12px,1.6vw,18px);width:100%
+}
+.ott-poster-grid .ott-poster-card{transition:transform .25s ease}
+.ott-poster-grid .ott-poster-card:hover{transform:translateY(-4px)}
+.ott-poster-card.is-static{cursor:default}
+.ott-poster-card.is-static:hover{transform:none}
+.ott-poster-card.is-static:hover .ott-poster-image img{transform:none}
+.ott-poster-grid .empty-state{grid-column:1/-1}
+
+/* Windowed pagination shared by every catalogue page. */
+.ott-pagination{display:flex;justify-content:center;margin:40px 0 12px}
+.ott-pagination ul{display:flex;flex-wrap:wrap;gap:7px;list-style:none;margin:0;padding:0}
+.ott-pagination li a,.ott-pagination li span{
+  display:inline-flex;align-items:center;justify-content:center;
+  min-width:38px;min-height:38px;padding:0 11px;
+  border:1px solid var(--ott-line);border-radius:9px;
+  background:rgba(255,255,255,.04);color:rgba(255,255,255,.78);
+  font-size:13px;font-weight:750;line-height:1
+}
+.ott-pagination li span{border-color:transparent;background:transparent;color:var(--ott-muted)}
+.ott-pagination li a:hover{border-color:var(--ott-accent);color:var(--ott-accent)}
+.ott-pagination li.is-active a{background:var(--ott-accent);border-color:var(--ott-accent);color:#151515}
+.ott-pagination li.ott-page-prev a,.ott-pagination li.ott-page-next a{font-size:16px}
+
+/* Empty states for catalogues and search. */
+.empty-state{
+  max-width:560px;margin:26px auto;padding:22px 24px;
+  border:1px dashed var(--ott-line);border-radius:12px;
+  background:rgba(255,255,255,.03);color:var(--ott-muted);
+  font-size:14px;line-height:1.6;text-align:center
+}
+
+/* Global polish: consistent keyboard focus and smoother cards. */
+:focus-visible{outline:2px solid var(--ott-accent);outline-offset:2px}
+.ott-poster-image img,.ott-collection-card img,.ott-movie-card img{will-change:transform}
+.tstream-footer .tmdb-attribution{
+  display:flex;align-items:center;gap:10px;width:100%;
+  border-top:1px solid var(--ott-line);padding-top:16px;color:var(--ott-muted);font-size:11px
+}
+.tstream-footer .tmdb-attribution img{display:block;width:80px;height:32px;object-fit:contain}
+
+@media(max-width:640px){
+  .ott-archive{padding:26px 14px 44px}
+  .ott-archive-header h1{letter-spacing:-.7px}
+  .ott-poster-grid{grid-template-columns:repeat(auto-fill,minmax(122px,1fr));gap:10px}
+  .ott-pagination{margin:30px 0 8px}
+}
+@media(prefers-reduced-motion:reduce){
+  .ott-poster-grid .ott-poster-card,.ott-poster-grid .ott-poster-card:hover{transition:none;transform:none}
+}

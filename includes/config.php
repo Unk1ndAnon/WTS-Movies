@@ -10,7 +10,7 @@ if (is_file($localConfig)) {
     require $localConfig;
 }
 
-$SiteUrl = rtrim((string)($SITE_URL ?? getenv('SITE_URL') ?: 'https://tstream.watch'), '/');
+$SiteUrl = rtrim((string)($SITE_URL ?? getenv('SITE_URL') ?: (!empty(getenv('VERCEL_URL')) ? 'https://' . getenv('VERCEL_URL') : 'https://tstream.watch')), '/');
 if (!filter_var($SiteUrl, FILTER_VALIDATE_URL) || !in_array(parse_url($SiteUrl, PHP_URL_SCHEME), ['http', 'https'], true)) {
     $SiteUrl = 'https://tstream.watch';
 }
@@ -46,5 +46,12 @@ $topratedmovie = 'movie/top_rated';
 $topratedtv = 'tv/top_rated';
 $videos = '/videos';
 
-$TMDB_CACHE_DIR = dirname(__DIR__, 2) . '/tstream-watch-cache';
+$TMDB_CACHE_DIR = trim((string)(getenv('TMDB_CACHE_DIR') ?: ''));
+if ($TMDB_CACHE_DIR === '') {
+    $TMDB_CACHE_DIR = dirname(__DIR__, 2) . '/tstream-watch-cache';
+}
+// Read-only filesystems (e.g. serverless platforms) fall back to the system temp dir.
+if (!is_dir($TMDB_CACHE_DIR) && !@mkdir($TMDB_CACHE_DIR, 0750, true) && !is_dir($TMDB_CACHE_DIR)) {
+    $TMDB_CACHE_DIR = sys_get_temp_dir() . '/tstream-watch-cache';
+}
 $TMDB_CACHE_TTL = 3600;

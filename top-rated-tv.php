@@ -1,96 +1,58 @@
 <?php
-//include files
-include_once 'includes/config.php';
-include_once 'includes/functions.php';
+declare(strict_types=1);
+require_once __DIR__ . '/includes/config.php';
+require_once __DIR__ . '/includes/functions.php';
 
 $current_page = max(1, min(500, (int)($_GET['page'] ?? 1)));
 $paginationCanonical = true;
 
-// Load this catalogue through the shared TMDB client and private cache.
-$catalogueLanguage = 'en-US';
-if (isset($language) && is_string($language)) {
-    $languageParams = [];
-    parse_str(ltrim($language, '&?'), $languageParams);
-    if (
-        !empty($languageParams['language']) &&
-        is_string($languageParams['language']) &&
-        preg_match('/^[a-z]{2}(?:-[A-Z]{2})?$/', $languageParams['language'])
-    ) {
-        $catalogueLanguage = $languageParams['language'];
-    }
-}
-
 $catalogueData = tmdb_request(
     '/tv/top_rated',
-    ['language' => $catalogueLanguage, 'page' => $current_page],
+    ['language' => tmdb_language(), 'page' => $current_page],
     1800
 ) ?? [];
+$titles = is_array($catalogueData['results'] ?? null) ? $catalogueData['results'] : [];
 
-$tprtdtv = [
-    'results' => is_array($catalogueData['results'] ?? null)
-        ? $catalogueData['results']
-        : []
-];
-
-/*----meta---*/
-$canonical = "top-rated-tv";
-$metatitle = 'Top Rated TV Shows | TStream WATCH';
-$metadesc = 'Browse highly rated TV shows and series, with information about seasons, episodes and cast on TStream WATCH.';
+$canonical = 'top-rated-tv';
+$metatitle = 'Top Rated TV Shows of All Time | TStream WATCH';
+$metadesc = 'Browse the highest-rated TV shows of all time and explore every season on TStream WATCH.';
+require __DIR__ . '/includes/header.php';
 ?>
+<main id="container" class="tstream-page ott-archive">
+  <header class="ott-archive-header">
+    <span class="ott-section-eyebrow">THE BEST OF THE BEST</span>
+    <h1>Top Rated TV Shows</h1>
+    <p>The highest-rated series of all time as voted by TMDB audiences, from landmark dramas to modern favourites.</p>
+  </header>
 
-<?php include_once 'includes/header.php'; ?>
-        <div id="container">
-            <div class="module">
-                <div class="content right full">
-                    <h1 class="Featured">Top rated Tv-Shows</h1>
-                    <div class="animation-2 items full arch"><?php foreach ($tprtdtv["results"] as $data) : ?>
-                        <article class="item">
-                            <div class="poster"><img src="<?php if ($data["poster_path"]) echo "https://image.tmdb.org/t/p/w185".$data["poster_path"]; else echo "/img/noposter.png"; ?>" alt="<?= e($data['name'] ?? '') ?>">
-                                <div class="rating"><i class="fa fa-star"></i> <?php echo Ratingtwo($data["vote_average"]); ?></div>
-                                <div class="mepo"> </div>
-                                <a href="/tv/<?= (int)($data['id'] ?? 0) ?>/<?php echo Slugify($data["name"]); ?>">
-                                    <div class="see play3"></div>
-                                </a>
-                            </div>
-                            <div class="data">
-                                <h3><a href="/tv/<?= (int)($data['id'] ?? 0) ?>/<?php echo Slugify($data["name"]); ?>"><?= e($data['name'] ?? '') ?></a></h3> <span><?= e($data['first_air_date'] ?? 'N/A') ?></span>
-                            </div>
-                        </article><?php endforeach ?>
-                    </div>
-                    <div class="pagination">
-                        <?php
-                        $wrap = "<ul class='pagination'>";
-                        // $current_page was normalized before the TMDB request.
-                        $nextpage = min(500, $current_page + 1);
-                        $prevpage = $current_page - 1;
+  <div class="ott-poster-grid">
+<?php foreach ($titles as $data): ?>
+<?php
+        $titleId = (int)($data['id'] ?? 0);
+        if ($titleId < 1) continue;
+        $titleName = (string)($data['name'] ?? 'TV Show');
+        $titleUrl = '/tv/' . $titleId . '/' . slugify($titleName);
+?>
+    <a class="ott-poster-card" href="<?= e($titleUrl) ?>">
+      <span class="ott-poster-image">
+        <img src="<?= e(tmdb_image($data['poster_path'] ?? '', 'w342')) ?>" alt="<?= e($titleName) ?>" loading="lazy" decoding="async">
+        <span class="ott-poster-rating">★ <?= e(Ratingtwo($data['vote_average'] ?? 0)) ?></span>
+      </span>
+      <strong><?= e($titleName) ?></strong>
+      <small><?= !empty($data['first_air_date']) ? e(substr((string)$data['first_air_date'], 0, 4)) : 'TV Show' ?></small>
+    </a>
+<?php endforeach; ?>
+  </div>
 
-                        if ($current_page >= 2) {
-                            $wrap .= "<li class='previous'><a href='?page=$prevpage' data-page='$prevpage'> < </a></li>";
-                        }
+<?php if ($titles === []): ?><p class="empty-state">No titles to show right now. Please check back soon.</p><?php endif; ?>
 
-                        for ($i = $current_page - 1; $i <= min(500, $current_page + 4); $i++) {
-                            if ($i == 0) {
-                                continue;
-                            }
-                            $active = "";
-                            if ($i == $current_page) {
-                                $active = "active";
-                            }
+  <?= render_pagination($current_page) ?>
 
-                            $wrap .= "<li class='$active'><a href='?page=" . $i . "'>" . $i . "</a></li>";
-                        }
-                        if ($current_page < 500) { $wrap .= "<li class='next'><a href='?page=$nextpage' data-page='$nextpage' aria-label='Next page'>&gt;</a></li>"; }
-                        echo $wrap . "</ul>";
-                        ?>
-                    </div>
-                </div>
-            </div>
-            <div class="clearfix"></div><!--breadcrumbs-start-->
-            <div class="breadcrumb">
-                <ul>
-                    <li><a href="/">Home</a></li>
-                    <li>Top rated Tv Shows</li>
-                </ul>
-            </div>
-        </div>
-<?php include_once 'includes/footer.php'; ?>
+  <nav class="breadcrumb" aria-label="Breadcrumb">
+    <ul>
+      <li><a href="/">Home</a></li>
+      <li aria-current="page">Top Rated TV Shows</li>
+    </ul>
+  </nav>
+</main>
+<?php require __DIR__ . '/includes/footer.php'; ?>

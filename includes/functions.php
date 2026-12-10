@@ -31,6 +31,64 @@ function Ratingtwo($value): string {
     return $number > 0 ? number_format($number, 1, '.', '') : 'N/A';
 }
 
+/**
+ * Resolve the TMDB language parameter shared by every page.
+ * Accepts the legacy '&language=en-US' config string or a plain locale.
+ */
+function tmdb_language(?string $language = null): string {
+    $candidate = $language ?? ($GLOBALS['language'] ?? null);
+    if (is_string($candidate) && trim($candidate) !== '') {
+        parse_str(ltrim($candidate, '&?'), $params);
+        $value = is_array($params) ? ($params['language'] ?? '') : '';
+        if (is_string($value) && preg_match('/^[a-z]{2}(?:-[A-Z]{2})?$/', $value)) {
+            return $value;
+        }
+    }
+    return 'en-US';
+}
+
+/** Render the shared catalogue pagination with windowed page numbers. */
+function render_pagination(int $current, int $max = 500): string {
+    $max = max(1, $max);
+    $current = max(1, min($max, $current));
+    if ($max === 1) return '';
+
+    $items = [];
+    if ($current > 1) $items[] = ['page' => $current - 1, 'label' => '‹', 'rel' => 'prev', 'class' => 'ott-page-prev'];
+    $windowStart = max(1, $current - 2);
+    $windowEnd = min($max, $current + 3);
+    if ($windowStart > 1) {
+        $items[] = ['page' => 1, 'label' => '1', 'rel' => null, 'class' => ''];
+        if ($windowStart > 2) $items[] = ['page' => 0, 'label' => '…', 'rel' => null, 'class' => 'ott-page-gap'];
+    }
+    for ($page = $windowStart; $page <= $windowEnd; $page++) {
+        $items[] = [
+            'page' => $page,
+            'label' => (string)$page,
+            'rel' => null,
+            'class' => $page === $current ? 'is-active' : ''
+        ];
+    }
+    if ($windowEnd < $max) {
+        if ($windowEnd < $max - 1) $items[] = ['page' => 0, 'label' => '…', 'rel' => null, 'class' => 'ott-page-gap'];
+        $items[] = ['page' => $max, 'label' => (string)$max, 'rel' => null, 'class' => ''];
+    }
+    if ($current < $max) $items[] = ['page' => $current + 1, 'label' => '›', 'rel' => 'next', 'class' => 'ott-page-next'];
+
+    $html = '<nav class="ott-pagination" aria-label="Pagination"><ul>';
+    foreach ($items as $item) {
+        $class = $item['class'] !== '' ? ' class="' . e($item['class']) . '"' : '';
+        if ($item['page'] < 1) {
+            $html .= '<li' . $class . '><span aria-hidden="true">' . e($item['label']) . '</span></li>';
+            continue;
+        }
+        $rel = $item['rel'] !== null ? ' rel="' . e($item['rel']) . '"' : '';
+        $currentAttr = $item['class'] === 'is-active' ? ' aria-current="page"' : '';
+        $html .= '<li' . $class . '><a href="?page=' . $item['page'] . '"' . $rel . $currentAttr . '>' . e($item['label']) . '</a></li>';
+    }
+    return $html . '</ul></nav>';
+}
+
 function tmdb_request(string $endpoint, array $params = [], int $ttl = 3600): ?array {
     global $TMDB_API_KEY, $TMDB_CACHE_DIR;
     if ($TMDB_API_KEY === '') return null;
@@ -107,6 +165,14 @@ function tmdb_fetch_url($url) {
     return $data === null ? false : json_encode($data, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
 }
 
+/** Format a TMDB date (YYYY-MM-DD) as a sitemap <lastmod> element, or '' when unavailable. */
+function sitemap_lastmod($date): string {
+    return is_string($date) && preg_match('/^\d{4}-\d{2}-\d{2}$/', $date)
+        ? '<lastmod>' . e($date) . '</lastmod>'
+        : '';
+}
+
+/** Build a TMDB still/poster URL, falling back to the local placeholder. */
 function tmdb_image($path, string $size = 'w500'): string {
     return $path ? 'https://image.tmdb.org/t/p/' . rawurlencode($size) . '/' . ltrim((string)$path, '/') : '/img/noposter.png';
 }
